@@ -3,6 +3,7 @@ import logging
 import os
 
 from aiogram import Bot, Dispatcher
+from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from loguru import logger
@@ -84,7 +85,9 @@ async def main():
         token=cfg["bot"]["token"],
         default=DefaultBotProperties(parse_mode=ParseMode.HTML)
     )
-    dp = Dispatcher()
+    bot_info = await bot.get_me()
+    shared_data.set("bot_username", bot_info.username)
+    dp = Dispatcher(storage=MemoryStorage())
     try:
         dp.update.middleware(DBSessionMiddleware(SessionLocal))
 

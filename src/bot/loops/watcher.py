@@ -4,7 +4,7 @@ from aiogram import Bot
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from loguru import logger
-from sqlalchemy import select, delete
+from sqlalchemy import delete, select
 
 from models.arts import Art
 from models.tags import Tags
@@ -13,6 +13,7 @@ from utils.e621 import E621Client, get_post_file, resolve_post_tag_categories
 from utils.i18n import get as get_translation
 from utils.loops import loop
 from utils.shared import shared_data
+from utils.auth import is_authorized
 
 ART_RETENTION = timedelta(hours=shared_data.require("cfg")["watch"].getint("art_retention_hours"))
 
@@ -80,6 +81,7 @@ def _build_message(
     lang: str,
     base_url: str,
     tag_categories: dict[str, list[str]],
+    can_rate: bool = False,
 ) -> tuple[str, InlineKeyboardMarkup]:
     tags_str = ", ".join(matched_tags)
     post_url = f"{base_url}/posts/{post['id']}"
@@ -92,6 +94,27 @@ def _build_message(
     )
 
     kboard = InlineKeyboardBuilder()
+    adjust = []
+
+    if can_rate:
+        kboard.button(
+            text=get_translation("rate.like", lang),
+            callback_data=f"rate:{post['id']}:1",
+            style="success",
+            icon_custom_emoji_id="5404770447101272548"
+        )
+        kboard.button(
+            text=get_translation("rate.dislike", lang),
+            callback_data=f"rate:{post['id']}:0",
+            style="danger",
+            icon_custom_emoji_id="5404704948850008839"
+        )
+        kboard.button(
+            text=get_translation("favorite.button", lang),
+            callback_data=f"favorite:{post['id']}",
+            icon_custom_emoji_id="5438496463044752972"
+        )
+        adjust.extend([2, 1])
 
     kboard.button(
         text=get_translation("new_posts.post_url", lang),
@@ -105,13 +128,13 @@ def _build_message(
         icon_custom_emoji_id="5271604874419647061",
     )
 
-    adjust = [2, 1]
+    adjust.append(2)
 
     if artists:
         logger.debug(f"Adding {len(artists)} artist buttons for post {post['id']}")
         kboard.button(
             text=get_translation("new_posts.artist", lang),
-            url="https://t.me/e621monitorbot",
+            url=f"https://t.me/{shared_data.require('bot_username')}",
             icon_custom_emoji_id="5395444784611480792",
             style="primary"
         )
@@ -212,7 +235,12 @@ async def loop_handler(bot: Bot):
 
                     try:
                         msg, markup = _build_message(
-                            post, matched_tags, user.lang, base_url, tag_categories
+                            post,
+                            matched_tags,
+                            user.lang,
+                            base_url,
+                            tag_categories,
+                            can_rate=await is_authorized(session, user.user_id),
                         )
                         logger.debug(
                             f"Sending post {source_id} notification to user {user.user_id}; "

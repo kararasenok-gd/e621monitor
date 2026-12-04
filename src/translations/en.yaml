@@ -47,6 +47,42 @@ strings:
     not_found: "Language not found. Correct usage: /lang <code>"
     changed: "Language changed to"
 
+  link:
+    private_only: "For your security, use /link in a private chat with the bot."
+    already_linked: "An e621 account is already linked. Use /unlink first if you want to link another one."
+    ask_username: "Send your e621 username.\nSend /cancel to stop."
+    invalid_username: "Please send a valid e621 username, or /cancel."
+    ask_api_key: "Send your e621 API key.\n\nGet it at https://e621.net/api_keys: click Create API key, name it (for example, \"e621monitor auth\"), and optionally set an expiration. Your credentials will be encrypted with a passphrase you provide in the next step.\n\nIf you don't trust bot, let me remind you that its code is open, and you can explore, for example, <a href=\"https://github.com/kararasenok-gd/e621monitor/blob/master/src/bot/routers/link.py\">code for this command</a> and <a href=\"https://github.com/kararasenok-gd/e621monitor/blob/master/src/utils/funcs/credentials.py\">encryption module</a>. Moreover, there's nothing stopping you from <a href=\"https://github.com/kararasenok-gd/e621monitor/blob/master/README.md#setup\">deploying your own instance</a>\n\nSend /cancel to stop."
+    invalid_api_key: "Please send a valid API key, or /cancel."
+    ask_passphrase: "Send an encryption passphrase of at least 8 characters. It will not be stored. The username and API key will be encrypted with it. If you lose it, run /unlink and link again.\nSend /cancel to stop."
+    short_passphrase: "Use a passphrase of at least 8 characters, or /cancel."
+    success: "Your e621 account is now linked. Now you can rate posts or add them to your favorite list."
+    cancelled: "Operation cancelled."
+  unlink:
+    not_linked: "No e621 account is linked. Use /link to connect one."
+    confirm_yes: "Yes"
+    confirm_cancel: "Cancel"
+    confirm: "Are you sure you want to unlink your e621 account?"
+    success: "Your e621 account has been unlinked."
+    cancelled: "Unlink cancelled."
+
+  rate:
+    like: "Like"
+    dislike: "Dislike"
+    success: "Your vote has been submitted."
+    api_error: "Could not submit your vote to e621. Please try again later."
+    cancelled: "Post rating cancelled."
+
+  favorite:
+    button: "Favorite"
+    success: "Post added to your favorites."
+    api_error: "Could not add the post to your favorites on e621. Please try again later."
+
+  auth:
+    not_linked: "Link your e621 account first with /link."
+    invalid_passphrase: "The passphrase is incorrect. Please try again."
+    encrypted: "This action needs your encrypted account credentials. Send the passphrase you chose when linking your account.\n\nIf you forgot it, unlink your account with /unlink and link it again.\nSend /cancel to cancel this action."
+
   new_posts:
     found: "Found a new post containing the following tags"
     post_url: "Post"

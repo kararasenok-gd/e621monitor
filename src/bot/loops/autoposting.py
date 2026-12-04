@@ -51,7 +51,7 @@ def _build_markup(post, base_url: str, tag_categories: dict[str, list[str]]) -> 
         logger.debug(f"Adding {len(artists)} artist buttons for post {post['id']}")
         kboard.button(
             text="Artists",
-            url="https://t.me/e621monitorbot",
+            url=f"https://t.me/{shared_data.require('bot_username')}",
             icon_custom_emoji_id="5395444784611480792",
             style="primary"
         )
